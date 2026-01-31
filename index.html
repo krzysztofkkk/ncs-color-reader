@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NCS Reader">
+    <meta name="theme-color" content="#1a1a1a">
+    
+    <title>NCS Color Reader</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header>
+            <h1>🎨 NCS Color Reader</h1>
+            <button id="infoBtn" class="icon-btn" aria-label="Informacje">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+            </button>
+        </header>
+
+        <!-- Camera Section -->
+        <section id="cameraSection">
+            <div id="videoContainer">
+                <video id="video" autoplay playsinline></video>
+                <div id="crosshair">
+                    <div class="crosshair-circle"></div>
+                    <div class="crosshair-line-h"></div>
+                    <div class="crosshair-line-v"></div>
+                </div>
+                <div id="cameraPrompt">
+                    <p>📷 Skieruj kamerę na kolor</p>
+                </div>
+            </div>
+            
+            <div id="noCameraMessage" class="hidden">
+                <p>⚠️ Nie można uzyskać dostępu do kamery</p>
+                <p class="small">Upewnij się, że przyznałeś uprawnienia do kamery w ustawieniach przeglądarki</p>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="resultsSection">
+            <div class="result-card">
+                <div class="color-display">
+                    <div id="colorSwatch" class="color-swatch"></div>
+                    <div class="color-info">
+                        <label>Kod NCS:</label>
+                        <div id="ncsCode" class="ncs-code">—</div>
+                        <div id="ncsName" class="ncs-name"></div>
+                    </div>
+                </div>
+                
+                <div class="rgb-info">
+                    <label>RGB:</label>
+                    <div id="rgbValue">—</div>
+                </div>
+            </div>
+
+            <button id="captureBtn" class="primary-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+                <span>Wykryj kolor</span>
+            </button>
+        </section>
+
+        <!-- History Section -->
+        <section id="historySection" class="hidden">
+            <h2>Historia kolorów</h2>
+            <div id="historyList" class="history-list"></div>
+            <button id="clearHistoryBtn" class="secondary-btn">Wyczyść historię</button>
+        </section>
+    </div>
+
+    <!-- Info Modal -->
+    <div id="infoModal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModal">&times;</button>
+            
+            <h2>O aplikacji</h2>
+            <p><strong>NCS Color Reader</strong> to aplikacja do rozpoznawania kolorów i konwersji ich do systemu NCS (Natural Color System).</p>
+            
+            <h3>Jak używać:</h3>
+            <ol>
+                <li>Skieruj kamerę na powierzchnię o jednolitym kolorze</li>
+                <li>Ustaw celownik na środku koloru</li>
+                <li>Naciśnij przycisk "Wykryj kolor"</li>
+                <li>Aplikacja wyświetli najbliższy kod NCS</li>
+            </ol>
+            
+            <h3>System NCS</h3>
+            <p>Natural Color System to logiczny system kolorów oparty na tym, jak oko ludzkie postrzega kolory. Kody NCS są powszechnie używane w projektowaniu, architekturze i produkcji.</p>
+            
+            <h3>Wskazówki:</h3>
+            <ul>
+                <li>Używaj dobrego oświetlenia (najlepiej światło naturalne)</li>
+                <li>Wybieraj powierzchnie o jednolitym kolorze</li>
+                <li>Unikaj błyszczących powierzchni</li>
+                <li>Trzymaj telefon stabilnie</li>
+            </ul>
+
+            <h3>Dodaj do ekranu głównego</h3>
+            <p>Aby dodać aplikację do ekranu głównego iPhone:</p>
+            <ol>
+                <li>Otwórz w Safari</li>
+                <li>Naciśnij przycisk "Udostępnij" <svg style="display: inline; width: 16px; height: 16px;" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5l-1.42 1.42-1.59-1.59V16h-1.98V4.83L9.42 6.42 8 5l4-4 4 4zm4 5v11c0 1.1-.9 2-2 2H6c-1.11 0-2-.9-2-2V10c0-1.11.89-2 2-2h3v2H6v11h12V10h-3V8h3c1.1 0 2 .89 2 2z"/></svg></li>
+                <li>Wybierz "Dodaj do ekranu głównego"</li>
+                <li>Nadaj nazwę i potwierdź</li>
+            </ol>
+            
+            <p class="version">Wersja 1.0</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <canvas id="canvas" style="display: none;"></canvas>
+    <script src="ncs-data.js"></script>
+    <script src="app.js"></script>
+    
+    <script>
+        // Register service worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(reg => console.log('Service Worker zarejestrowany', reg))
+                .catch(err => console.log('Błąd Service Worker', err));
+        }
+    </script>
+</body>
+</html>
